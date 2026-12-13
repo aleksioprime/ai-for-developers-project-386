@@ -8,7 +8,7 @@
 
 ## Agent skills
 
-Восстановление локальных навыков из skills-lock.json через npx skills experimental_install. Рабочий цикл — wayfinder, to-spec, to-tickets, implement-spec.
+Восстановление локальных навыков из skills-lock.json через npx skills install. Рабочий цикл — wayfinder, to-spec, to-tickets, implement-spec.
 
 ### Issue tracker
 
