@@ -6,6 +6,9 @@
 - Коммиты по Conventional Commits, например feat: list upcoming calls. Одна завершённая задача на коммит.
 - Сохраняй изменения других участников. Не меняй служебный workflow hexlet-check.yml.
 
+- В каждом коммите реализации указывай номер тикета, например feat: list upcoming calls (#9).
+- Источник API — api/main.tsp. Команда npm run generate обновляет api/openapi.json и web/sdk/. Не редактируй эти два результата вручную.
+
 ## Agent skills
 
 Восстановление локальных навыков из skills-lock.json через npx skills install. Рабочий цикл — wayfinder, to-spec, to-tickets, implement-spec.
