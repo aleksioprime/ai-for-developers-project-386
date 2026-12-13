@@ -1,4 +1,12 @@
-import { book, type Day, listMeetings, slots } from "./sdk/index.ts";
+import { type Booking, book, type Day, listMeetings, slots } from "./sdk/index.ts";
+
+const moscowDay = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow" });
+
+export function interval({ date, time, duration }: Booking) {
+  const end = new Date(`${date}T${time}:00Z`);
+  end.setUTCMinutes(end.getUTCMinutes() + duration);
+  return `${time}–${end.toISOString().slice(11, 16)} МСК`;
+}
 
 function dateLabel(date: string) {
   return new Date(date).toLocaleDateString("ru-RU", {
@@ -65,8 +73,11 @@ export async function booking(container: HTMLElement, meetingId: string) {
     form.hidden = !time;
     details.textContent = `${dateLabel(selected)}, ${time} МСК`;
   };
+  let loadedDay = "";
   const refresh = async () => {
+    const today = moscowDay.format(new Date());
     const { data } = await slots({ query: { meetingId }, throwOnError: true });
+    loadedDay = today;
     days = data;
     display(days.find((d) => d.date === selected) ?? days[0]);
   };
@@ -81,6 +92,30 @@ export async function booking(container: HTMLElement, meetingId: string) {
     message.textContent = "Не удалось открыть расписание. Вернитесь в каталог и повторите выбор.";
     return;
   }
+  if (!form.isConnected) return;
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  window.addEventListener("hashchange", () => listeners.abort(), { signal });
+  const reload = async (notice: string) => {
+    message.textContent = notice;
+    form.hidden = true;
+    dates.replaceChildren();
+    times.textContent = "Обновляем расписание…";
+    try {
+      await refresh();
+    } catch {
+      times.textContent = "Не удалось обновить расписание. Перезагрузите страницу.";
+    }
+  };
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.visibilityState === "visible" && loadedDay !== moscowDay.format(new Date())) {
+        reload("В Москве наступил новый день. Выберите время заново.");
+      }
+    },
+    { signal },
+  );
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submit.disabled || !time) return;
@@ -92,20 +127,20 @@ export async function booking(container: HTMLElement, meetingId: string) {
         body: { guest, meetingId, date: selected, time },
       });
       if (!data) {
-        message.textContent = error?.message || "Не удалось оформить запись.";
-        if (response?.status === 409) {
-          form.hidden = true;
-          await refresh();
+        const notice = error?.message || "Не удалось оформить запись.";
+        if (response?.status === 400 || response?.status === 409) {
+          await reload(notice);
+        } else {
+          message.textContent = notice;
         }
         return;
       }
+      listeners.abort();
       container.innerHTML =
         '<small>Готово</small><h1>Запись подтверждена</h1><p></p><a href="#booking">К списку встреч →</a>';
       const confirmation = container.querySelector("p");
-      const end = new Date(`${data.date}T${data.time}:00Z`);
-      end.setUTCMinutes(end.getUTCMinutes() + data.duration);
       if (confirmation)
-        confirmation.textContent = `${data.title} · ${dateLabel(data.date)}, ${data.time}–${end.toISOString().slice(11, 16)} МСК · ${data.guest}`;
+        confirmation.textContent = `${data.title} · ${dateLabel(data.date)}, ${interval(data)} · ${data.guest}`;
     } catch {
       message.textContent =
         "Не удалось связаться с сервером. Проверьте список записей перед повторной попыткой.";

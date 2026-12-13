@@ -3,7 +3,7 @@ import test from "node:test";
 import { calendar } from "../src/calendar.ts";
 
 const today = () => new Date("2026-12-31T12:00:00+03:00");
-const calendarForTest = () => calendar({ now: today, from: 1, open: 540, close: 1080, step: 30 });
+const calendarForTest = () => calendar({ now: today });
 const intro = { title: "Знакомство", description: "Обсудим задачу", duration: 30 };
 test("Время занято для всех типов, соседние слоты допустимы", () => {
   const c = calendarForTest();
@@ -31,12 +31,13 @@ test("Время занято для всех типов, соседние сл�
 });
 test("Окно сдвигается по московскому времени, прошлые звонки скрываются", () => {
   let current = new Date("2026-12-31T20:59Z");
-  const c = calendar({ now: () => current, from: 1, open: 540, close: 1080, step: 30 });
+  const c = calendar({ now: () => current });
   const a = c.createMeeting(intro);
   const data = { date: "2027-01-01", time: "10:00", guest: "Ника", meetingId: a.id };
   c.book(data);
   current = new Date("2026-12-31T21:00Z");
   assert.equal(c.slots(a.id)[0].date, "2027-01-02");
+  assert.throws(() => c.book({ ...data, time: "11:00" }), { status: 400 });
   assert.equal(c.upcoming().length, 1);
   current = new Date("2027-01-01T10:01+03:00");
   assert.equal(c.upcoming().length, 0);

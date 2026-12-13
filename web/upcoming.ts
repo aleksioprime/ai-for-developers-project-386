@@ -1,4 +1,5 @@
 import "./upcoming.css";
+import { interval } from "./booking.ts";
 import { type Booking, upcoming } from "./sdk/index.ts";
 
 const dateLabel = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" });
@@ -7,10 +8,7 @@ function entry(call: Booking) {
   const item = document.createElement("li");
   const time = document.createElement("time");
   time.dateTime = `${call.date}T${call.time}:00+03:00`;
-  const [hours, minutes] = call.time.split(":").map(Number);
-  const end = hours * 60 + minutes + call.duration;
-  const endTime = `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`;
-  time.textContent = `${dateLabel.format(new Date(call.date))} · ${call.time}–${endTime} МСК`;
+  time.textContent = `${dateLabel.format(new Date(call.date))} · ${interval(call)}`;
   const title = document.createElement("strong");
   title.textContent = call.title;
   const guest = document.createElement("span");

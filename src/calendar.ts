@@ -24,13 +24,12 @@ function formatTime(value: number) {
   return [Math.floor(value / 60), value % 60].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-export function calendar({
-  now = () => new Date(),
-  from = 1,
-  open = 540,
-  close = 1080,
-  step = 30,
-} = {}) {
+const from = 1;
+const open = 9 * 60;
+const close = 18 * 60;
+const step = 30;
+
+export function calendar({ now = () => new Date() } = {}) {
   const bookings: Booking[] = [];
   const meetings: Meeting[] = [];
   function createMeeting(input: unknown): Meeting {
