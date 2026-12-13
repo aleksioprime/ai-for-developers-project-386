@@ -49,3 +49,15 @@ npm start
 - [Карта решений](https://github.com/aleksioprime/ai-for-developers-project-386/issues/1) и [спецификация с тикетами](https://github.com/aleksioprime/ai-for-developers-project-386/issues/6)
 - [Словарь](GLOSSARY.md) и [архитектурные решения](docs/adr/)
 - [Учебный проект Хекслета](https://ru.hexlet.io/programs/ai-for-developers) и [пример интерфейса](https://files.hexlet.app/a/2ipc5m)
+
+## Публикация через Render MCP
+
+В [шаблоне MCP](config/render-mcp.toml.example) указаны адрес сервера и публичный идентификатор клиента. Для подключения через OAuth выполните команду в локальном окружении Codex и завершите вход в браузере.
+
+```bash
+codex mcp add render --url https://mcp.render.com/mcp --oauth-client-id codex
+```
+
+В новой сессии проверьте доступ к нужному рабочему пространству Render. Создайте веб-сервис из ветки main этого репозитория по параметрам [render.yaml](render.yaml). Выберите Docker, тариф Free, один экземпляр и путь проверки /health. Дождитесь статуса Live и пройдите сценарий записи по выданному адресу. Не добавляйте ключи и данные сессии в репозиторий.
+
+[Инструкция Render MCP](https://render.com/docs/mcp-server)

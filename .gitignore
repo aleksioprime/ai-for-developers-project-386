@@ -5,3 +5,5 @@ dist/
 .agents/skills/
 test-results/
 playwright-report/
+.codex/config.toml
+.mcp.json
