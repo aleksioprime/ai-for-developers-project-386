@@ -1,3 +1,4 @@
+import { booking } from "./booking.ts";
 import "./style.css";
 import { createMeeting, listMeetings, type Meeting } from "./sdk/index.ts";
 
@@ -85,6 +86,11 @@ function owner(page: HTMLElement) {
 function route() {
   if (!app) return;
   if (location.hash === "#owner") return owner(app);
+  if (location.hash.startsWith("#booking/")) {
+    const container = document.createElement("section");
+    app.replaceChildren(container);
+    return booking(container, location.hash.slice("#booking/".length));
+  }
   if (location.hash === "#booking") {
     app.innerHTML = "<h1>Выберите тип встречи</h1>";
     const list = document.createElement("section");

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Meeting } from "../web/sdk/types.gen.ts";
+import type { Booking, Day, Meeting } from "../web/sdk/types.gen.ts";
 
 export class CalendarError extends Error {
   status: number;
@@ -16,7 +16,22 @@ function text(value: unknown, label: string, max: number) {
   return value.trim();
 }
 
-export function calendar() {
+function minutes(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+function formatTime(value: number) {
+  return [Math.floor(value / 60), value % 60].map((n) => String(n).padStart(2, "0")).join(":");
+}
+
+export function calendar({
+  now = () => new Date(),
+  from = 1,
+  open = 540,
+  close = 1080,
+  step = 30,
+} = {}) {
+  const bookings: Booking[] = [];
   const meetings: Meeting[] = [];
   function createMeeting(input: unknown): Meeting {
     if (
@@ -43,5 +58,71 @@ export function calendar() {
     meetings.push(meeting);
     return meeting;
   }
-  return { createMeeting, listMeetings: () => meetings.slice() };
+
+  function findMeeting(id: unknown) {
+    const meeting = meetings.find((m) => m.id === id);
+    if (!meeting) throw new CalendarError("Тип встречи не найден");
+    return meeting;
+  }
+  function days() {
+    const moscow = now().getTime() + 3 * 3600000;
+    return Array.from({ length: 14 }, (_, i) =>
+      new Date(moscow + (from + i) * 86400000).toISOString().slice(0, 10),
+    );
+  }
+  function starts(duration: number) {
+    const grid: number[] = [];
+    for (let start = open; start + duration <= close; start += step) grid.push(start);
+    return grid;
+  }
+  function free(date: string, start: number, duration: number) {
+    return !bookings.some((b) => {
+      if (b.date !== date) return false;
+      const existing = minutes(b.time);
+      return start < existing + b.duration && existing < start + duration;
+    });
+  }
+  function slots(id: unknown): Day[] {
+    const { duration } = findMeeting(id);
+    const grid = starts(duration);
+    return days().map((date) => ({
+      date,
+      times: grid.filter((start) => free(date, start, duration)).map(formatTime),
+    }));
+  }
+  function book(input: unknown): Booking {
+    if (
+      !input ||
+      typeof input !== "object" ||
+      !("meetingId" in input) ||
+      !("date" in input) ||
+      !("time" in input) ||
+      !("guest" in input)
+    )
+      throw new CalendarError("Заполните все поля записи");
+    const { date, time } = input;
+    const { id: meetingId, title, duration } = findMeeting(input.meetingId);
+    const guest = text(input.guest, "Имя", 60);
+    if (
+      typeof date !== "string" ||
+      !days().includes(date) ||
+      typeof time !== "string" ||
+      !starts(duration).map(formatTime).includes(time)
+    )
+      throw new CalendarError("Выберите дату и время из расписания");
+    // Один процесс. Между повторной проверкой и добавлением нет асинхронных операций.
+    if (!free(date, minutes(time), duration))
+      throw new CalendarError("Это время уже занято. Выберите другой слот.", 409);
+    const booking = { id: randomUUID(), meetingId, date, time, guest, title, duration };
+    bookings.push(booking);
+    return booking;
+  }
+  function upcoming() {
+    const current = now().getTime();
+    const timestamp = (b: Booking) => Date.parse(`${b.date}T${b.time}:00+03:00`);
+    return bookings
+      .filter((b) => timestamp(b) > current)
+      .sort((a, b) => timestamp(a) - timestamp(b));
+  }
+  return { createMeeting, listMeetings: () => meetings.slice(), slots, book, upcoming };
 }

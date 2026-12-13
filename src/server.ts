@@ -24,6 +24,12 @@ async function api(req: IncomingMessage, url: URL, data: ReturnType<typeof calen
       return data.listMeetings();
     case "POST /api/meetings":
       return data.createMeeting(await jsonBody(req));
+    case "GET /api/slots":
+      return data.slots(url.searchParams.get("meetingId"));
+    case "GET /api/bookings":
+      return data.upcoming();
+    case "POST /api/bookings":
+      return data.book(await jsonBody(req));
     default:
       throw new CalendarError("Маршрут не найден", 404);
   }
