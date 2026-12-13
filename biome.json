@@ -1,0 +1,4 @@
+{
+  "files": { "includes": ["src/**", "tests/**", "web/**", "!!web/sdk"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "call-calendar",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.ts",
+    "build": "vite build web --outDir ../dist --emptyOutDir",
+    "lint": "biome check",
+    "test": "node --test tests/*.test.ts",
+    "check": "npm run lint && tsc && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@hey-api/openapi-ts": "0.90.10",
+    "@types/node": "24.19.5",
+    "@typespec/compiler": "1.19.0",
+    "@typespec/http": "1.19.0",
+    "@typespec/openapi": "1.19.0",
+    "@typespec/openapi3": "1.19.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}
