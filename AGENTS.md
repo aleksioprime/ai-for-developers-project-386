@@ -5,3 +5,19 @@
 - npm test запускает tests/, npm run lint проверяет стиль. Перед отправкой выполняй npm run check, как в CI.
 - Коммиты по Conventional Commits, например feat: list upcoming calls. Одна завершённая задача на коммит.
 - Сохраняй изменения других участников. Не меняй служебный workflow hexlet-check.yml.
+
+## Agent skills
+
+Восстановление локальных навыков из skills-lock.json через npx skills experimental_install. Рабочий цикл — wayfinder, to-spec, to-tickets, implement-spec.
+
+### Issue tracker
+
+GitHub Issues текущего репозитория. См. docs/agents/issue-tracker.md.
+
+### Triage labels
+
+Стандартные метки описаны в docs/agents/triage-labels.md.
+
+### Domain docs
+
+Один контекст, GLOSSARY.md и docs/adr/. См. docs/agents/domain.md.
