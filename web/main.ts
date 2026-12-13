@@ -1,6 +1,7 @@
 import { booking } from "./booking.ts";
 import "./style.css";
 import { createMeeting, listMeetings, type Meeting } from "./sdk/index.ts";
+import { showUpcoming } from "./upcoming.ts";
 
 const app = document.querySelector("main");
 if (!app) throw Error("main");
@@ -49,6 +50,7 @@ function owner(page: HTMLElement) {
  </form>
  <section><h2>Типы встреч</h2><div class="catalog"></div></section>
  </div>`;
+  showUpcoming(page);
   const form = page.querySelector("form");
   const list = page.querySelector<HTMLElement>(".catalog");
   const button = form?.querySelector("button");
