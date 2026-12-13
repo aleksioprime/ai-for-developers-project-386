@@ -1,5 +1,8 @@
 # Календарь звонков
 
+[Открыть календарь на Render](https://call-calendar-386-75e0.onrender.com/) · [Мой календарь](https://call-calendar-386-75e0.onrender.com/#owner)
+
+Бесплатный сервис засыпает при простое. Первый запуск после паузы может занять около минуты. Если каталог пуст, начните с создания типа встречи в разделе «Мой календарь».
 
 [![hexlet-check](https://github.com/aleksioprime/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/aleksioprime/ai-for-developers-project-386/actions)
 
